@@ -1,0 +1,263 @@
+{
+  "1A": [
+    {
+      "title": "O que é Git, GitHub e o ciclo local",
+      "explanation": "Git registra versões em um repositório local. GitHub hospeda repositórios e permite colaborar por meio de revisões. O diretório de trabalho contém os arquivos atuais, a área de preparação reúne as mudanças do próximo commit e o histórico guarda os commits.\n\nUse status para identificar mudanças, add para preparar arquivos e commit para registrar uma unidade de trabalho. O arquivo .gitignore exclui arquivos não rastreados que correspondem aos padrões, como bin e obj.",
+      "code": "git init\n# Crie um README.md no editor\ngit status\ngit add README.md\ngit commit -m \"docs: adiciona apresentação\"\ngit log --oneline",
+      "exercise": "Crie um repositório com README e registre duas alterações em commits separados.",
+      "video": "git",
+      "lang": "bash",
+      "level": "Fácil"
+    },
+    {
+      "title": "Branches, Merge, Conflitos e Pull Requests",
+      "explanation": "Uma branch é uma referência a uma linha de desenvolvimento. Crie uma feature branch a partir da principal, implemente uma mudança e abra um pull request para revisão. Merge combina históricos. Quando alterações incompatíveis atingem a mesma região, resolva os marcadores no arquivo e registre o resultado.\n\nFetch atualiza referências remotas; pull busca e integra mudanças na branch atual. Push envia commits ao remoto.",
+      "code": "git switch -c feat/catalogo\ngit add .\ngit commit -m \"feat: adiciona catálogo\"\ngit push -u origin feat/catalogo\ngit fetch origin\ngit switch main\ngit pull\ngit merge feat/catalogo",
+      "exercise": "Em dupla, crie alterações na mesma linha, resolva o conflito e descreva a revisão do pull request.",
+      "video": "git",
+      "lang": "bash",
+      "level": "Médio"
+    },
+    {
+      "title": "Boas práticas de equipe e introdução à automação",
+      "explanation": "Commits pequenos facilitam revisão e reversão. Stash guarda temporariamente alterações não registradas; revert cria um commit inverso e preserva o histórico compartilhado. Rebase reaplica commits sobre outra base e altera seus identificadores, por isso exige cuidado em branches compartilhadas.\n\nRegras de revisão de branch ajudam a equipe a combinar mudanças. GitHub Actions executa workflows definidos no repositório quando eventos como push e pull request ocorrem.",
+      "code": "git stash push -m \"trabalho em andamento\"\ngit stash pop\ngit log --oneline\n# Substitua HASH pelo commit escolhido\ngit revert HASH\ngit switch -c estudo-rebase\ngit rebase main",
+      "exercise": "Proponha um fluxo de equipe com revisão e descreva um workflow que execute os testes.",
+      "video": "git",
+      "lang": "bash",
+      "level": "Projeto"
+    }
+  ],
+  "2A": [
+    {
+      "title": "Fundamentos relacionais e modelagem",
+      "explanation": "Uma tabela representa uma coleção de registros com colunas tipadas. A chave primária identifica cada linha e a estrangeira relaciona registros. Em 1:N, vários pedidos podem apontar para um cliente. Em N:N, uma tabela associativa representa cada vínculo.\n\nMER e DER ajudam a visualizar entidades e relações. A 1FN organiza valores em campos individuais, a 2FN elimina dependências parciais de chaves compostas e a 3FN evita dependências transitivas entre atributos não chave.",
+      "code": "CREATE TABLE Cliente (\n  Id INT PRIMARY KEY,\n  Nome VARCHAR(100) NOT NULL\n);\nCREATE TABLE Pedido (\n  Id INT PRIMARY KEY,\n  ClienteId INT REFERENCES Cliente(Id),\n  Total DECIMAL(12,2)\n);",
+      "exercise": "Desenhe um DER para alunos, cursos e matrículas. Identifique PK, FK e cardinalidades.",
+      "video": "sql",
+      "lang": "sql",
+      "level": "Fácil"
+    },
+    {
+      "title": "Consultas, filtros e junções na prática",
+      "explanation": "SELECT projeta colunas, WHERE filtra linhas e GROUP BY reúne grupos para agregação. HAVING filtra os grupos resultantes. INNER JOIN retorna correspondências, LEFT JOIN preserva linhas da esquerda e RIGHT JOIN preserva as da direita.\n\nINSERT, UPDATE e DELETE modificam dados. Uma subconsulta pode produzir um conjunto usado por outra consulta. Antes de alterar registros, confira quais linhas correspondem ao filtro.",
+      "code": "INSERT INTO Cliente (Id, Nome) VALUES (1, 'Ana');\nINSERT INTO Pedido (Id, ClienteId, Total) VALUES (1, 1, 80);\nSELECT c.Nome, SUM(p.Total) AS Total\nFROM Cliente c LEFT JOIN Pedido p ON p.ClienteId = c.Id\nGROUP BY c.Id, c.Nome\nHAVING SUM(p.Total) > 50;\nUPDATE Pedido SET Total = 90 WHERE Id = 1;\nDELETE FROM Pedido WHERE Id = 1;\nSELECT * FROM Pedido WHERE Total > (SELECT AVG(Total) FROM Pedido);",
+      "exercise": "Liste clientes com seus pedidos e compare INNER, LEFT e RIGHT JOIN em um conjunto pequeno.",
+      "video": "sql",
+      "lang": "sql",
+      "level": "Médio"
+    },
+    {
+      "title": "Performance e confiabilidade no banco",
+      "explanation": "Índices aceleram determinadas buscas ao oferecer estruturas de acesso adicionais. Eles ocupam espaço e acrescentam trabalho a inserções e atualizações. Um plano de execução mostra como o banco pretende acessar tabelas e combinar resultados.\n\nTransações agrupam operações. ACID descreve atomicidade, consistência, isolamento e durabilidade. Uma transferência deve confirmar as duas alterações juntas ou desfazê-las em caso de falha.",
+      "code": "CREATE INDEX IX_Pedido_Cliente ON Pedido(ClienteId);\nEXPLAIN SELECT * FROM Pedido WHERE ClienteId = 1;\nBEGIN TRANSACTION;\nUPDATE Pedido SET Total = 95 WHERE Id = 1;\nCOMMIT;",
+      "exercise": "Compare o plano de uma consulta com e sem índice e explique o custo adicional de escrita. A sintaxe de EXPLAIN varia por banco.",
+      "video": "sql",
+      "lang": "sql",
+      "level": "Projeto"
+    }
+  ],
+  "4A": [
+    {
+      "title": "Cliente-servidor, HTTP e semântica REST",
+      "explanation": "O cliente envia uma requisição com método, endereço e cabeçalhos. O servidor devolve uma resposta com status, cabeçalhos e, quando necessário, corpo. GET consulta recursos, POST normalmente cria, PUT substitui uma representação, PATCH modifica parcialmente e DELETE remove.\n\nOs códigos 2xx indicam sucesso, 3xx redirecionamento, 4xx problemas na requisição e 5xx falhas do servidor. REST organiza a interface em torno de recursos e representações.",
+      "code": "GET /pedidos/42 HTTP/1.1\nHost: localhost\nAccept: application/json\n\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"id\":42,\"total\":80}",
+      "exercise": "Descreva requisições e respostas para consultar e criar um pedido.",
+      "video": "api",
+      "lang": "http",
+      "level": "Fácil"
+    },
+    {
+      "title": "JSON, contratos e modelagem de endpoints",
+      "explanation": "JSON representa objetos, listas e valores em texto. Serializar converte um objeto em JSON e desserializar reconstrói um valor a partir dele. Um DTO define o contrato de entrada ou saída sem expor diretamente o modelo interno.\n\nFiltros, ordenação e paginação podem usar parâmetros de consulta. Defina limites para tamanho de página e uma ordenação estável para reduzir resultados inconsistentes.",
+      "code": "public record PedidoDto(int Id, decimal Total);\n// GET /pedidos?pagina=1&tamanho=20&ordem=data\napp.MapGet(\"/pedidos\", (int pagina, int tamanho) =>\n    Results.Ok(new { pagina, tamanho, itens = Array.Empty<PedidoDto>() }));",
+      "exercise": "Modele uma listagem de produtos com filtros por categoria e paginação.",
+      "video": "api",
+      "lang": "csharp",
+      "level": "Médio"
+    },
+    {
+      "title": "Versionamento e documentação",
+      "explanation": "Mudanças compatíveis podem evoluir um contrato existente. Alterações que quebram clientes podem exigir uma nova versão, por exemplo no caminho da URL. Documente entradas, saídas e códigos de status com OpenAPI. Swagger UI pode apresentar essa descrição de forma interativa.\n\nUse respostas de erro consistentes para facilitar o tratamento pelo cliente, incluindo uma descrição útil da ocorrência.",
+      "code": "app.MapGet(\"/v1/produtos/{id:int}\", (int id) =>\n    id == 1 ? Results.Ok(new { id, nome = \"Caderno\" })\n            : Results.NotFound(new { mensagem = \"Produto não encontrado\" }));",
+      "exercise": "Descreva duas versões de um endpoint e documente seus exemplos de resposta.",
+      "video": "api",
+      "lang": "csharp",
+      "level": "Projeto"
+    }
+  ],
+  "4C": [
+    {
+      "title": "Por que testar e Pirâmide de Testes",
+      "explanation": "Testes unitários verificam unidades pequenas com poucas dependências. Testes de integração exercitam componentes juntos, enquanto testes ponta a ponta observam fluxos completos. A pirâmide sugere muitos testes rápidos e menos testes amplos.\n\nNo padrão AAA, organize os dados, execute a ação e verifique o resultado. xUnit usa Fact para um caso e Theory com InlineData para vários conjuntos de entrada.",
+      "code": "[Theory]\n[InlineData(2, 3, 5)]\n[InlineData(0, 4, 4)]\npublic void Soma_RetornaTotal(int a, int b, int esperado)\n{\n    var resultado = a + b;\n    Assert.Equal(esperado, resultado);\n}",
+      "exercise": "Escreva testes para uma função que calcula o total de uma compra.",
+      "video": "tests",
+      "lang": "csharp",
+      "level": "Fácil"
+    },
+    {
+      "title": "Isolamento com Test Doubles",
+      "explanation": "Um stub fornece respostas predefinidas, um fake implementa comportamento simplificado e um mock permite verificar interações. Interfaces e injeção de dependência permitem substituir colaboradores durante um teste.\n\nEm Moq, Setup define o retorno de uma chamada e Verify verifica se uma interação ocorreu. NSubstitute oferece uma sintaxe alternativa para criar substitutos.",
+      "code": "public interface IPreco { decimal Buscar(int id); }\n[Fact]\npublic void Consulta_UsaPreco()\n{\n    var preco = new Mock<IPreco>();\n    preco.Setup(p => p.Buscar(1)).Returns(12m);\n    Assert.Equal(12m, preco.Object.Buscar(1));\n    preco.Verify(p => p.Buscar(1), Times.Once);\n}",
+      "exercise": "Teste um serviço de pedidos substituindo o repositório por um mock.",
+      "video": "tests",
+      "lang": "csharp",
+      "level": "Médio"
+    },
+    {
+      "title": "Casos de borda e testes de integração",
+      "explanation": "Casos de borda incluem valores vazios, nulos quando aceitos e limites numéricos. Verifique exceções esperadas e resultados observáveis. Para testar o pipeline de uma API, WebApplicationFactory cria um servidor de teste em memória com a aplicação configurada.\n\nSepare dados de cada teste para evitar dependência da ordem de execução.",
+      "code": "[Fact]\npublic async Task Listagem_RetornaSucesso()\n{\n    await using var factory = new WebApplicationFactory<Program>();\n    using var client = factory.CreateClient();\n    var response = await client.GetAsync(\"/produtos\");\n    response.EnsureSuccessStatusCode();\n}",
+      "exercise": "Crie testes de integração para uma listagem vazia e para um produto inexistente.",
+      "video": "tests",
+      "lang": "csharp",
+      "level": "Projeto"
+    }
+  ],
+  "4D": [
+    {
+      "title": "O que é Docker e como funciona do zero",
+      "explanation": "Uma imagem reúne camadas com a aplicação e seu ambiente de execução. Um contêiner é uma instância dessa imagem. Contêineres compartilham o kernel do sistema hospedeiro, enquanto máquinas virtuais normalmente executam um sistema operacional próprio.\n\nVolumes mantêm dados além da vida do contêiner. Redes permitem comunicação entre serviços. Imagens tornam o ambiente de execução mais reproduzível entre máquinas.",
+      "code": "docker pull mcr.microsoft.com/dotnet/samples:aspnetapp\ndocker run --name exemplo -p 8080:8080 mcr.microsoft.com/dotnet/samples:aspnetapp\ndocker ps",
+      "exercise": "Explique a diferença entre imagem, contêiner e volume usando uma aplicação de exemplo.",
+      "video": "docker",
+      "lang": "bash",
+      "level": "Fácil"
+    },
+    {
+      "title": "Mão na massa com comandos e Dockerfile",
+      "explanation": "O Dockerfile descreve a construção de uma imagem. Uma construção multi-stage compila com o SDK e copia apenas os arquivos publicados para a imagem de runtime. WORKDIR define o diretório de trabalho e ENTRYPOINT inicia o processo.\n\nUse ps para listar contêineres, logs para consultar a saída, exec para executar um comando e stop para encerrar um contêiner.",
+      "code": "FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish -c Release -o /out\nFROM mcr.microsoft.com/dotnet/aspnet:10.0\nWORKDIR /app\nCOPY --from=build /out .\nENTRYPOINT [\"dotnet\", \"Api.dll\"]",
+      "exercise": "Construa a imagem da sua API, consulte os logs e encerre o contêiner. Use docker rm somente após confirmar que ele pode ser removido.",
+      "video": "docker",
+      "lang": "dockerfile",
+      "level": "Médio"
+    },
+    {
+      "title": "Aplicação real com Docker Compose",
+      "explanation": "Compose descreve serviços, redes e volumes em um arquivo YAML. Serviços na mesma rede podem usar seus nomes como endereço. Variáveis de ambiente permitem configurar a aplicação conforme o ambiente de execução.\n\nO início de um contêiner não garante que o banco já aceite conexões. A aplicação deve lidar com a disponibilidade do banco durante a inicialização.",
+      "code": "services:\n  api:\n    build: .\n    ports: [\"8080:8080\"]\n    environment:\n      ASPNETCORE_ENVIRONMENT: Development\n      DatabaseHost: db\n  db:\n    image: postgres:17\n    env_file: .env\n    volumes:\n      - dados:/var/lib/postgresql/data\nvolumes:\n  dados:",
+      "exercise": "Prepare um Compose para sua API e PostgreSQL com volume persistente. Documente as variáveis necessárias no arquivo de exemplo.",
+      "video": "docker",
+      "lang": "yaml",
+      "level": "Projeto"
+    }
+  ],
+  "5A": [
+    {
+      "title": "Arquitetura em Camadas e quando ela basta",
+      "explanation": "Uma arquitetura em camadas separa apresentação, regras de negócio e acesso a dados. Controllers recebem requisições, serviços coordenam operações e repositórios encapsulam persistência. Em um CRUD pequeno, essa divisão pode ser suficiente.\n\nEvite colocar todas as regras no controller. Uma operação como calcular o total de um pedido deve poder ser compreendida e testada fora da camada HTTP.",
+      "code": "public class PedidoService\n{\n    public decimal Total(IEnumerable<decimal> itens) => itens.Sum();\n}",
+      "exercise": "Separe uma aplicação de cadastro em apresentação, serviço e dados.",
+      "video": "architecture",
+      "lang": "csharp",
+      "level": "Fácil"
+    },
+    {
+      "title": "Clean Architecture / Hexagonal",
+      "explanation": "A regra de dependência aponta para o domínio e os casos de uso. Interfaces definidas perto das regras permitem que a infraestrutura implemente persistência e integrações. A composição conecta as implementações na inicialização.\n\nEm uma solução .NET, projetos Domain, Application, Infrastructure e Api podem expressar essas fronteiras. Referências entre projetos devem acompanhar a direção escolhida.",
+      "code": "public interface IPedidoRepository\n{\n    Task<Pedido?> BuscarAsync(int id);\n}\npublic class ConsultarPedido(IPedidoRepository repo)\n{\n    public Task<Pedido?> Executar(int id) => repo.BuscarAsync(id);\n}",
+      "exercise": "Crie uma solução com quatro projetos e identifique as referências permitidas entre eles.",
+      "video": "architecture",
+      "lang": "csharp",
+      "level": "Médio"
+    },
+    {
+      "title": "Noções práticas de DDD",
+      "explanation": "DDD organiza o modelo em torno dos conceitos do negócio. Entidades mantêm identidade ao longo do tempo, enquanto Value Objects são comparados por seus valores. Um agregado reúne elementos cuja consistência é protegida por uma raiz.\n\nBounded Contexts delimitam onde um modelo e sua linguagem têm significado. O domínio pode expressar regras sem depender dos detalhes de persistência.",
+      "code": "public record Dinheiro(decimal Valor);\npublic class Pedido\n{\n    private readonly List<decimal> _itens = [];\n    public decimal Total => _itens.Sum();\n    public void Adicionar(decimal valor)\n    {\n        if (valor <= 0) throw new ArgumentException();\n        _itens.Add(valor);\n    }\n}",
+      "exercise": "Modele um pedido como agregado e descreva suas invariantes e limites de contexto.",
+      "video": "architecture",
+      "lang": "csharp",
+      "level": "Projeto"
+    }
+  ],
+  "5B": [
+    {
+      "title": "Caching com Redis",
+      "explanation": "Cache em memória pertence a uma instância. Cache distribuído permite que várias instâncias compartilhem valores. TTL define a duração de uma entrada. No padrão Cache-Aside, a aplicação procura no cache e consulta a origem quando não encontra o valor.\n\nApós uma atualização, invalide ou atualize a entrada correspondente. IDistributedCache oferece uma interface para cache distribuído no .NET.",
+      "code": "var json = await cache.GetStringAsync(\"produto:1\");\nif (json is null)\n{\n    json = await BuscarProdutoJsonAsync(1);\n    await cache.SetStringAsync(\"produto:1\", json,\n        new DistributedCacheEntryOptions {\n            AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5)\n        });\n}",
+      "exercise": "Implemente Cache-Aside para um catálogo e observe o comportamento após a expiração.",
+      "video": "redis",
+      "lang": "csharp",
+      "level": "Fácil"
+    },
+    {
+      "title": "Mensageria com RabbitMQ",
+      "explanation": "Na comunicação síncrona, o emissor espera uma resposta. Na assíncrona, um produtor publica uma mensagem que um consumidor processa posteriormente. Exchanges roteiam mensagens para filas conforme as regras de ligação.\n\nUma confirmação de processamento permite ao broker saber que uma entrega foi concluída. Filas ajudam a absorver picos de trabalho.",
+      "code": "// Exemplo conceitual com MassTransit\npublic record PedidoCriado(int PedidoId);\nawait publishEndpoint.Publish(new PedidoCriado(42));",
+      "exercise": "Modele o fluxo de confirmação de um pedido com produtor e consumidor.",
+      "video": "rabbit",
+      "lang": "csharp",
+      "level": "Médio"
+    },
+    {
+      "title": "Confiabilidade em filas",
+      "explanation": "Falhas temporárias podem justificar novas tentativas com intervalo. Mensagens que continuam falhando podem seguir para uma fila de erros para análise. Idempotência significa que processar a mesma mensagem mais de uma vez produz o mesmo efeito esperado.\n\nCom MassTransit, consumidores podem registrar o identificador de uma operação já processada para evitar duplicar seus efeitos.",
+      "code": "public record PedidoCriado(int PedidoId);\npublic class PedidoConsumer : IConsumer<PedidoCriado>\n{\n    public Task Consume(ConsumeContext<PedidoCriado> context)\n    {\n        Console.WriteLine(context.Message.PedidoId);\n        return Task.CompletedTask;\n    }\n}",
+      "exercise": "Projete um consumidor que reconheça mensagens repetidas e descreva o destino de falhas persistentes.",
+      "video": "rabbit",
+      "lang": "csharp",
+      "level": "Projeto"
+    }
+  ],
+  "5C": [
+    {
+      "title": "Os 3 pilares e Logs estruturados",
+      "explanation": "Logs registram eventos, métricas agregam medidas e traces descrevem o caminho de uma operação. Logs estruturados registram propriedades consultáveis junto à mensagem. Níveis como Information e Warning ajudam a selecionar eventos relevantes.\n\nSerilog integra mensagens estruturadas ao ecossistema .NET. Um identificador de correlação ajuda a relacionar eventos da mesma operação.",
+      "code": "logger.LogInformation(\"Pedido {PedidoId} criado em {DuracaoMs} ms\",\n    pedidoId, duracaoMs);",
+      "exercise": "Registre eventos de criação de pedidos com propriedades estruturadas.",
+      "video": "otel",
+      "lang": "csharp",
+      "level": "Fácil"
+    },
+    {
+      "title": "Health Checks no ASP.NET Core",
+      "explanation": "Health checks representam o estado de componentes da aplicação. Uma verificação de prontidão pode considerar dependências necessárias para atender requisições. Uma verificação de vivacidade indica se o processo continua funcionando.\n\nO ASP.NET Core permite registrar verificações e expor um endpoint que agrega os resultados.",
+      "code": "builder.Services.AddHealthChecks();\nvar app = builder.Build();\napp.MapHealthChecks(\"/health\");\napp.Run();",
+      "exercise": "Adicione uma verificação de disponibilidade do banco e descreva os estados esperados.",
+      "video": "otel",
+      "lang": "csharp",
+      "level": "Médio"
+    },
+    {
+      "title": "Tracing distribuído",
+      "explanation": "Uma trace reúne spans que representam etapas de uma operação. Cada span pode ter duração, atributos e relação com um span pai. A propagação de contexto permite conectar chamadas entre serviços.\n\nOpenTelemetry fornece instrumentos para emitir traces e métricas. Uma Activity pode representar uma etapa de negócio dentro da requisição.",
+      "code": "using System.Diagnostics;\nvar source = new ActivitySource(\"SharpCode.Pedidos\");\nusing var activity = source.StartActivity(\"CalcularTotal\");\nactivity?.SetTag(\"pedido.itens\", 3);",
+      "exercise": "Desenhe uma trace que percorra API e worker e identifique os spans de cada etapa.",
+      "video": "otel",
+      "lang": "csharp",
+      "level": "Projeto"
+    }
+  ],
+  "5D": [
+    {
+      "title": "Conceitos de CI/CD e pipelines",
+      "explanation": "Integração contínua automatiza verificações de mudanças frequentes. Entrega contínua prepara versões para publicação; implantação contínua publica versões aprovadas automaticamente. Um workflow descreve eventos, jobs e steps executados por runners.\n\nNo GitHub Actions, arquivos YAML ficam em .github/workflows. Um trigger determina quando o workflow começa.",
+      "code": "name: Estudos\non: [push, pull_request]\njobs:\n  exemplo:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"Workflow iniciado\"",
+      "exercise": "Desenhe um pipeline com etapas de compilação, testes e publicação.",
+      "video": "ci",
+      "lang": "yaml",
+      "level": "Fácil"
+    },
+    {
+      "title": "Pipeline de CI automatizado",
+      "explanation": "Um pipeline .NET restaura dependências, compila a solução e executa testes. Usar a mesma sequência em cada alteração ajuda a identificar regressões cedo. Jobs podem produzir artefatos para etapas posteriores.\n\nO runner fornece o ambiente onde os comandos são executados. Fixe a versão do SDK para tornar a execução reproduzível.",
+      "code": "name: .NET CI\non: [push, pull_request]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-dotnet@v4\n        with:\n          dotnet-version: '10.0.x'\n      - run: dotnet restore\n      - run: dotnet build --no-restore\n      - run: dotnet test --no-build",
+      "exercise": "Crie um workflow que execute os testes de uma solução em cada pull request.",
+      "video": "ci",
+      "lang": "yaml",
+      "level": "Médio"
+    },
+    {
+      "title": "CD, imagens e deploy real",
+      "explanation": "Uma etapa de entrega pode construir uma imagem Docker e disponibilizá-la em um registro. Ambientes de desenvolvimento, homologação e produção têm configurações próprias. A implantação seleciona uma versão identificável da imagem para cada ambiente.\n\nUse identificadores de versão para acompanhar o que está em execução e planeje a reversão para uma versão anterior quando necessário.",
+      "code": "docker build -t exemplo-api:1.0.0 .\ndocker run --rm -p 8080:8080 exemplo-api:1.0.0",
+      "exercise": "Descreva uma entrega com imagem versionada para homologação e um procedimento de retorno à versão anterior.",
+      "video": "deploy",
+      "lang": "bash",
+      "level": "Projeto"
+    }
+  ]
+}

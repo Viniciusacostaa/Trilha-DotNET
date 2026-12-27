@@ -1,0 +1,32 @@
+{
+  "2.3": [
+    "2.1 e 2.2",
+    "IEnumerable descreve uma sequência percorrida pelo programa. IQueryable também expõe uma árvore de expressão que um provedor pode traduzir. Ao materializar com ToList, a consulta é executada e os resultados são armazenados na lista. Nem toda expressão é traduzível pelo provedor.",
+    "IQueryable<Produto> consulta = db.Produtos.Where(p => p.Preco > 50);\nvar produtos = await consulta.OrderBy(p => p.Nome).ToListAsync();",
+    "Compare a execução antes e depois de ToListAsync e observe a consulta gerada."
+  ],
+  "3.2": [
+    "3.1",
+    "O compilador transforma um método async em uma máquina de estados. Quando um await encontra uma operação incompleta, o método pode devolver o controle ao chamador e retomar após a conclusão. Uma Task representa a operação e seu resultado eventual.\n\nValueTask pode reduzir algumas alocações em caminhos que concluem sincronicamente, mas acrescenta restrições de uso. Prefira Task até medir uma necessidade específica.",
+    "static async Task<int> DobrarAsync(Task<int> entrada)\n{\n    int valor = await entrada;\n    return valor * 2;\n}\nvar resultado = await DobrarAsync(Task.FromResult(4));",
+    "Desenhe a sequência de execução de um método com dois awaits."
+  ],
+  "4.2": [
+    "4.1",
+    "A injeção de dependência cria serviços a partir dos registros do contêiner. Transient cria uma instância a cada resolução, Scoped compartilha uma instância no escopo da requisição e Singleton reutiliza uma instância durante a vida do contêiner.\n\nEscolha o tempo de vida conforme o estado do serviço. Um serviço de vida longa não deve capturar diretamente um serviço de escopo menor.",
+    "builder.Services.AddTransient<IFormatador, Formatador>();\nbuilder.Services.AddScoped<IPedidoService, PedidoService>();\nbuilder.Services.AddSingleton<IRelogio, Relogio>();",
+    "Registre três serviços e compare suas identidades em duas requisições."
+  ],
+  "4.5": [
+    "4.2 e 2.3",
+    "Uma migration registra mudanças no modelo como operações versionadas de esquema. Ao alterar uma entidade, gere a migration e examine as operações antes de aplicá-las.\n\nO problema N+1 aparece quando uma consulta inicial é seguida por uma consulta para cada elemento. Projeções e carregamento explícito de relações podem reduzir viagens ao banco. Compare o SQL e o número de consultas em cada abordagem.",
+    "// No terminal\ndotnet ef migrations add AdicionarPedidos\ndotnet ef database update",
+    "Modele clientes e pedidos, crie uma migration e compare uma projeção com carregamento de relações."
+  ],
+  "5.1": [
+    "1.3 e 1.4",
+    "SOLID orienta a separação de responsabilidades e o uso de contratos. Uma classe pode separar cálculo de preço e envio de notificações. Ao adicionar uma nova regra, uma estratégia pode reduzir mudanças no código que a utiliza.\n\nSubstituição exige que implementações respeitem o contrato. Interfaces pequenas atendem consumidores específicos e a inversão de dependência aproxima as regras de negócio de abstrações estáveis.",
+    "public interface ICalculadoraFrete { decimal Calcular(decimal peso); }\npublic class FreteFixo : ICalculadoraFrete\n{\n    public decimal Calcular(decimal peso) => 12m;\n}",
+    "Refatore um cálculo de frete para permitir duas estratégias intercambiáveis."
+  ]
+}
